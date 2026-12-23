@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sankaku Media Downloader</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon32.png" alt="Logo" class="brand-icon" />
+        <div class="brand-text">
+          <div class="brand-title">Sankaku DL</div>
+          <div id="pageStatus" class="brand-sub">Checking tab...</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnManualToggle" class="icon-btn" title="Paste a direct media URL">
+          <svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+        </button>
+        <button id="btnRescan" class="icon-btn" title="Rescan current page">
+          <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+        </button>
+        <button id="btnClear" class="icon-btn" title="Clear list for this tab">
+          <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+        </button>
+        <button id="btnAbout" class="icon-btn" title="About">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+        </button>
+        <button id="btnSettings" class="icon-btn" title="Settings">
+          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.37 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section id="manualPanel" class="manual-panel hidden">
+      <div class="manual-row">
+        <input
+          id="manualUrlInput"
+          type="url"
+          class="text-input"
+          placeholder="https://v.sankakucomplex.com/data/...mp4?..."
+          autocomplete="off"
+        />
+        <button id="btnManualInspect" class="btn btn-primary btn-sm">Inspect</button>
+      </div>
+      <div id="manualStatus" class="manual-status"></div>
+      <div id="manualResult" class="manual-result hidden"></div>
+    </section>
+
+    <main id="mainView" class="main-view">
+      <div class="toolbar">
+        <div class="filter-tabs" role="tablist">
+          <button class="tab active" data-filter="all">All <span id="countAll" class="tab-count">0</span></button>
+          <button class="tab" data-filter="video">Video <span id="countVideo" class="tab-count">0</span></button>
+          <button class="tab" data-filter="image">Image <span id="countImage" class="tab-count">0</span></button>
+        </div>
+        <label class="preview-chip" title="Show/hide small thumbnail previews">
+          <input type="checkbox" id="chkShowPreviews" />
+          <span>Previews</span>
+        </label>
+      </div>
+
+      <div id="mediaList" class="media-list"></div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        </div>
+        <div id="emptyTitle" class="empty-title">No media detected yet</div>
+        <div id="emptyDesc" class="empty-desc">
+          Open a post on SankakuComplex and MP4 videos or high-resolution images will appear here automatically.
+        </div>
+      </div>
+
+      <div id="bulkBar" class="bulk-bar hidden">
+        <span id="bulkSummary" class="bulk-summary">0 items ready</span>
+        <button id="btnDownloadAll" class="btn btn-primary btn-sm">Download All</button>
+      </div>
+    </main>
+
+    <section id="settingsView" class="settings-view hidden">
+      <div class="settings-head">
+        <span>Settings</span>
+        <button id="btnCloseSettings" class="btn btn-ghost btn-sm">← Back</button>
+      </div>
+
+      <div class="field">
+        <label for="optSubfolder">Download Subfolder</label>
+        <input id="optSubfolder" type="text" class="text-input" placeholder="Sankaku DL (leave empty for Downloads root)" />
+        <small>Created automatically inside your browser's default Downloads folder.</small>
+      </div>
+
+      <div class="field">
+        <label for="optTemplate">Filename Template</label>
+        <select id="optTemplate" class="select-input">
+          <option value="{postId}_{hash8}">Post ID + Short Hash (abc123_d2ddf819.mp4)</option>
+          <option value="{postId}_{res}_{hash8}">Post ID + Resolution + Hash (abc123_1920x1080_d2ddf819.mp4)</option>
+          <option value="{artist}_{postId}_{hash8}">Artist + Post ID + Hash (artist_abc123_d2ddf819.mp4)</option>
+          <option value="{hash}">Original MD5 Hash (d2ddf819...aade.mp4)</option>
+          <option value="{postId}">Post ID Only (abc123.mp4)</option>
+        </select>
+        <small id="filenamePreview" class="preview-path"></small>
+      </div>
+
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <div>
+            <div class="toggle-title">Show on-page quick download bar</div>
+            <div class="toggle-desc">Displays a floating 1-click download pill in the bottom-right corner</div>
+          </div>
+          <input type="checkbox" id="optFloating" class="switch" />
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <div class="toggle-title">Hide preview thumbnails</div>
+            <div class="toggle-desc">Filters out small grid thumbnails by default</div>
+          </div>
+          <input type="checkbox" id="optHidePreviews" class="switch" />
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <div class="toggle-title">Always ask where to save (Save As)</div>
+            <div class="toggle-desc">Opens the save dialog on every download</div>
+          </div>
+          <input type="checkbox" id="optSaveAs" class="switch" />
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <div class="toggle-title">Clear list on page navigation</div>
+            <div class="toggle-desc">Resets previously captured items when switching posts</div>
+          </div>
+          <input type="checkbox" id="optClearNav" class="switch" />
+        </label>
+      </div>
+
+      <div class="settings-footer">
+        <div class="settings-footer-left">
+          <button id="btnResetDismissed" class="btn btn-ghost btn-sm">Reset hidden page bars</button>
+          <span id="resetDismissedStatus" class="settings-hint"></span>
+        </div>
+        <a
+          href="https://github.com/rwynx"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="github-link"
+          title="Open github.com/rwynx"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          <span>github.com/rwynx</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="aboutView" class="about-view hidden">
+      <div class="settings-head">
+        <span>About</span>
+        <button id="btnCloseAbout" class="btn btn-ghost btn-sm">← Back</button>
+      </div>
+
+      <div class="about-card">
+        <div class="about-brand">
+          <img src="icons/icon48.png" alt="Sankaku DL" class="about-logo" />
+          <div>
+            <div class="about-name">
+              Sankaku DL
+              <span id="aboutVersion" class="version-pill">v1.0</span>
+            </div>
+            <p class="about-desc">A lightweight Sankaku media downloader & helper tool.</p>
+          </div>
+        </div>
+
+        <a
+          href="https://github.com/rwynx"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="github-card-link"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          <span class="github-card-text">github.com/rwynx</span>
+          <svg class="ext-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+        </a>
+
+        <div class="about-note">Open source - contributions are welcome.</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="shared/media-utils.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

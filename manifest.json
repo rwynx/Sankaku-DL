@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "Sankaku Media Downloader",
+  "short_name": "Sankaku DL",
+  "version": "1.0.0",
+  "description": "A Media Downloader (high-res image & video) for SankakuComplex.",
+  "permissions": [
+    "downloads",
+    "webRequest",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.sankakucomplex.com/*",
+    "*://sankakucomplex.com/*",
+    "*://*.sankaku.app/*",
+    "*://sankaku.app/*",
+    "*://*.sankakuapi.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Sankaku Media Downloader",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.sankakucomplex.com/*",
+        "*://sankakucomplex.com/*",
+        "*://*.sankaku.app/*",
+        "*://sankaku.app/*"
+      ],
+      "js": [
+        "shared/media-utils.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
